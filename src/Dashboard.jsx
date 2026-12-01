@@ -422,23 +422,8 @@ export default function Dashboard({ user, onLogout, isPreviewMode = false }) {
                     <h3>{course.title}</h3>
                     <p className="card-desc">You have successfully completed all modules and passed the mandatory assessments for this course.</p>
                     <p style={{ color: 'var(--success)', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '16px' }}>
-                      <CheckCircle size={16} /> Fully Completed & Certified
+                      <CheckCircle size={16} /> Course Completed
                     </p>
-                    <button 
-                      style={{ 
-                        width: '100%', padding: '14px', marginTop: 'auto', 
-                        background: 'var(--primary)', 
-                        color: 'white', border: 'none', borderRadius: '4px', 
-                        fontWeight: '600', fontSize: '15px', display: 'flex', 
-                        justifyContent: 'center', alignItems: 'center', gap: '8px',
-                        cursor: 'pointer', transition: 'background 0.2s'
-                      }}
-                      onMouseOver={(e) => { e.currentTarget.style.background = 'var(--primary-hover)'; }}
-                      onMouseOut={(e) => { e.currentTarget.style.background = 'var(--primary)'; }}
-                      onClick={() => alert(`Certificate of Completion issued to ${user.name} for Faculty Sensitization.`)}
-                    >
-                      <Award size={18} /> View Verified Certificate
-                    </button>
                   </div>
                 </div>
               ))}
@@ -447,7 +432,7 @@ export default function Dashboard({ user, onLogout, isPreviewMode = false }) {
             <div className="course-empty-state" style={{ marginTop: '60px' }}>
               <Award style={{ width: '64px', height: '64px', color: '#cbd5e1', marginBottom: '16px' }} />
               <h3>No courses completed yet</h3>
-              <p>Finish all modules in a course to earn your official completion certificate.</p>
+              <p>Finish all modules and pass the assessments to complete a course.</p>
             </div>
           )}
         </div>
