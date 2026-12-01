@@ -25,12 +25,18 @@ const transporter = nodemailer.createTransport({
 });
 
 // --- Authentication ---
+const STUDENT_EMAIL_DOMAIN = '@kgpian.iitkgp.ac.in';
+const isStudentEmail = (email) => typeof email === 'string' && email.trim().toLowerCase().endsWith(STUDENT_EMAIL_DOMAIN);
+
 // Admin Login
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
+    }
+    if (isStudentEmail(email)) {
+      return res.status(403).json({ error: 'Student email addresses cannot sign in to this faculty portal.' });
     }
 
     const authResult = await authenticateZimbra(email, password);
@@ -53,6 +59,10 @@ app.post('/api/auth/request-otp', async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) return res.status(400).json({ error: 'Email is required' });
+
+    if (isStudentEmail(email)) {
+      return res.status(403).json({ error: 'Student email addresses cannot sign in to this faculty portal.' });
+    }
 
     let fullEmail = email.trim().toLowerCase();
     
@@ -111,6 +121,10 @@ app.post('/api/auth/verify-otp', async (req, res) => {
   try {
     const { email, otp } = req.body;
     if (!email || !otp) return res.status(400).json({ error: 'Email and OTP are required' });
+
+    if (isStudentEmail(email)) {
+      return res.status(403).json({ error: 'Student email addresses cannot sign in to this faculty portal.' });
+    }
 
     if (await dbManager.getAdminForLogin(email)) {
       return res.status(403).json({ error: 'Administrators must sign in with their database password.' });
@@ -282,8 +296,8 @@ app.get('/api/admin/analytics', async (req, res) => {
     const records = await dbManager.getFacultyRecords();
     const totalEnrolled = records.length;
     const completedCount = records.filter(r => r.isCompleted).length;
-    const inProgressCount = records.filter(r => !r.isCompleted && r.completedModulesCount > 0).length;
-    const notStartedCount = records.filter(r => r.completedModulesCount === 0).length;
+    const inProgressCount = records.filter(r => r.status === 'in_progress').length;
+    const notStartedCount = records.filter(r => r.status === 'enrolled' || r.status === 'not_enrolled').length;
     const completionRate = totalEnrolled > 0 ? Math.round((completedCount / totalEnrolled) * 100) : 0;
     
     const totalAttempts = records.reduce((sum, r) => sum + r.totalAttempts, 0);

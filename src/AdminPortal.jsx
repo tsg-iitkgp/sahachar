@@ -15,7 +15,6 @@ export default function AdminPortal({ user, onLogout, onPreviewFaculty }) {
   const [analytics, setAnalytics] = useState(null);
   const [facultyList, setFacultyList] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState('department');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'completed', 'in-progress'
 
   // Attempt Drilldown Modal State
@@ -295,15 +294,6 @@ export default function AdminPortal({ user, onLogout, onPreviewFaculty }) {
                 </div>
               </div>
 
-              <div className="kpi-card">
-                <div className="kpi-icon-wrap" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
-                  <RotateCcw size={24} />
-                </div>
-                <div>
-                  <div className="kpi-value">{analytics?.avgAttempts || 0}</div>
-                  <div className="kpi-label">Avg. Attempts to Pass</div>
-                </div>
-              </div>
             </div>
 
             {/* Table & Filters Card */}
@@ -328,18 +318,6 @@ export default function AdminPortal({ user, onLogout, onPreviewFaculty }) {
                     />
                   </div>
 
-                  <div className="filter-group" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <label style={{ fontSize: '14px', color: 'var(--text-muted)' }}>Sort By:</label>
-                    <select 
-                      value={sortBy} 
-                      onChange={(e) => setSortBy(e.target.value)}
-                      style={{ padding: '8px', borderRadius: '6px', border: '1px solid var(--border-color)', outline: 'none' }}
-                    >
-                      <option value="department">Department</option>
-                      <option value="name">Name (A-Z)</option>
-                      <option value="completion">Completion %</option>
-                    </select>
-                  </div>
                   <div className="filter-pill-group">
                     <button 
                       className={`filter-pill ${statusFilter === 'all' ? 'active' : ''}`}
@@ -771,8 +749,8 @@ export default function AdminPortal({ user, onLogout, onPreviewFaculty }) {
                     <span className="m-lbl">Total Attempts Recorded</span>
                   </div>
                   <div className="m-metric">
-                    <span className="m-val" style={{ color: selectedFaculty.isCompleted ? '#16a34a' : '#ca8a04' }}>
-                      {selectedFaculty.isCompleted ? 'Certified Complete' : 'In Progress'}
+                    <span className="m-val" style={{ color: selectedFaculty.isCompleted ? '#16a34a' : selectedFaculty.status === 'in_progress' ? '#ca8a04' : 'var(--text-muted)' }}>
+                      {selectedFaculty.isCompleted ? 'Certified Complete' : selectedFaculty.status === 'in_progress' ? 'In Progress' : selectedFaculty.status === 'not_enrolled' ? 'Not Enrolled' : 'Not Started'}
                     </span>
                     <span className="m-lbl">Status</span>
                   </div>

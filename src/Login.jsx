@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Mail, Lock, ShieldCheck, UserCheck, Award, Info, ArrowRight, KeyRound } from 'lucide-react';
 import { loginWithZimbra, requestOtp, verifyOtp } from './services/api';
 
+const STUDENT_EMAIL_PATTERN = /@kgpian\.iitkgp\.ac\.in$/i;
+
 export default function Login({ onLogin }) {
   const [roleMode, setRoleMode] = useState('faculty'); // 'faculty' | 'admin'
   const [email, setEmail] = useState('');
@@ -23,6 +25,10 @@ export default function Login({ onLogin }) {
   const handleAdminSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (STUDENT_EMAIL_PATTERN.test(email.trim())) {
+      setError('Student email addresses cannot sign in to this faculty portal.');
+      return;
+    }
     setLoading(true);
 
     try {
@@ -42,6 +48,10 @@ export default function Login({ onLogin }) {
   const handleRequestOtp = async (e) => {
     e.preventDefault();
     setError('');
+    if (STUDENT_EMAIL_PATTERN.test(email.trim())) {
+      setError('Student email addresses cannot sign in to this faculty portal.');
+      return;
+    }
     setLoading(true);
     try {
       await requestOtp(email);
@@ -56,6 +66,10 @@ export default function Login({ onLogin }) {
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
     setError('');
+    if (STUDENT_EMAIL_PATTERN.test(email.trim())) {
+      setError('Student email addresses cannot sign in to this faculty portal.');
+      return;
+    }
     setLoading(true);
     try {
       const response = await verifyOtp(email, otp);

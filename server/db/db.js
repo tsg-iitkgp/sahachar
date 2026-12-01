@@ -408,9 +408,12 @@ class DatabaseManager {
           const completedCount = Number(r.completedModulesCount);
           const totalMods = Number(r.totalModules) || 3;
           // Derive effective status from progress data
-          let effectiveStatus = r.status || 'not_enrolled';
+          // Login/enrollment alone is not course activity. Only mark a faculty
+          // member in progress after they complete a module, watch a lecture,
+          // or submit an assessment attempt.
+          let effectiveStatus = r.status === 'not_enrolled' ? 'not_enrolled' : 'enrolled';
           if (completedCount >= totalMods) effectiveStatus = 'completed';
-          else if (completedCount > 0 || Number(r.watchedVideosCount) > 0) effectiveStatus = 'in_progress';
+          else if (completedCount > 0 || Number(r.watchedVideosCount) > 0 || Number(r.totalAttempts) > 0) effectiveStatus = 'in_progress';
           return {
             id: r.id,
             name: r.name,
